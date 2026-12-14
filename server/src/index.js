@@ -1,0 +1,34 @@
+import express from 'express';
+import cors from 'cors';
+import { db, getSettings, nextPreview } from './database.js';
+
+const app = express();
+app.disable('x-powered-by');
+app.use(cors({ origin: [/^http:\/\/localhost:5173$/, /^http:\/\/127\.0\.0\.1:5173$/] }));
+app.use(express.json({ limit: '1mb' }));
+app.get('/api/health', (_req,res)=>res.json({ok:true,service:'SPI Delivery Challan API'}));
+app.get('/api/settings', (_req,res)=>res.json(getSettings()));
+app.get('/api/challans/next-preview', (_req,res)=>res.json(nextPreview()));
+app.get('/api/dashboard', (_req,res)=>{
+ const total=db.prepare("SELECT COUNT(*) AS count FROM challans WHERE status <> 'draft'").get().count;
+ const today=db.prepare("SELECT COUNT(*) AS count FROM challans WHERE status <> 'draft' AND date=date('now','localtime')").get().count;
+ const month=db.prepare("SELECT COUNT(*) AS count FROM challans WHERE status <> 'draft' AND substr(date,1,7)=strftime('%Y-%m','now','localtime')").get().count;
+ const pending=db.prepare("SELECT COUNT(*) AS count FROM challans WHERE status='pending'").get().count;
+ const completed=db.prepare("SELECT COUNT(*) AS count FROM challans WHERE status='completed'").get().count;
+ const recent=db.prepare("SELECT id,challan_number,date,customer_name,status FROM challans WHERE status <> 'draft' ORDER BY id DESC LIMIT 8").all();
+ res.json({total,today,month,pending,completed,recent});
+});
+app.get('/api/challans', (req,res)=>{
+ const search=String(req.query.search || '').trim().slice(0,100);
+ const results=db.prepare(`SELECT id,challan_number,date,customer_name,vehicle_number,status
+ FROM challans WHERE challan_number LIKE ? OR customer_name LIKE ? OR vehicle_number LIKE ?
+ OR date LIKE ? ORDER BY id DESC LIMIT 100`)
+ .all(...Array(4).fill(`%${search}%`));
+ res.json(results);
+});
+app.use((err,_req,res,_next)=>{
+ console.error(err);
+ res.status(500).json({error:'Unexpected server error'});
+});
+const PORT=Number(process.env.PORT || 4000);
+app.listen(PORT,'127.0.0.1',()=>console.log(`SPI API http://127.0.0.1:${PORT}`));
