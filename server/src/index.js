@@ -3,6 +3,7 @@ import cors from 'cors';
 import { db, getSettings, nextPreview } from './database.js';
 
 import { getChallan, saveChallan } from './challans.js';
+import { registerMasterRoutes } from './masterRoutes.js';
 import { registerPrintRoutes } from './printRoutes.js';
 const app = express();
 app.disable('x-powered-by');
@@ -28,6 +29,7 @@ app.get('/api/challans', (req,res)=>{
  .all(...Array(4).fill(`%${search}%`));
  res.json(results);
 });
+registerMasterRoutes(app);
 registerPrintRoutes(app);
 app.get('/api/challans/:id', (req,res)=>res.json(getChallan(Number(req.params.id))));
 app.post('/api/challans', (req,res)=>res.json(saveChallan.immediate(req.body)));

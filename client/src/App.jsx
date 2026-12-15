@@ -1,3 +1,4 @@
+import Masters from './Masters.jsx';
 import ChallanForm, { request } from './ChallanForm.jsx';
 import { useEffect, useState } from 'react';
 import { LayoutDashboard, FilePlus2, History, Users, Package, ChartColumn, Settings, Menu, Truck, FileText, CheckCircle2, Clock3 } from 'lucide-react';
@@ -27,7 +28,9 @@ export default function App(){
  {page==='Challan History'&&<><div className="heading"><div><p className="eyebrow">RECORDS</p><h1>Challan History</h1><p className="muted">Search saved challans by number, customer, date or vehicle.</p></div></div><section className="panel"><div className="search-wrap"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search challans..." aria-label="Search challans"/></div><ChallanTable rows={rows} onOpen={openRecord}/></section></>}
  {page==='New Challan'&&<ChallanForm key={formKey} record={record} onSaved={refresh}/>}
  {page==='Settings'&&<><div className="heading"><div><p className="eyebrow">PREFERENCES</p><h1>System Settings</h1></div></div><section className="panel settings-list">{Object.entries(settings||{}).map(([key,value])=><div key={key}><span>{key.replaceAll('_',' ')}</span><strong>{value}</strong></div>)}<p className="muted">Read-only in Phase 1. Company addresses and GSTIN will only be entered from verified company records.</p></section></>}
- {['Customers','Products','Reports'].includes(page)&&<><div className="heading"><div><p className="eyebrow">MANAGEMENT</p><h1>{page}</h1></div></div><section className="panel upcoming"><Package size={30}/><h2>{page} module is on the roadmap</h2><p>The underlying database structure is included in Phase 1. Editing screens arrive in later phases.</p></section></>}
+ {page==='Customers'&&<Masters key="customers" kind="customers"/>}
+ {page==='Products'&&<Masters key="products" kind="products"/>}
+ {page==='Reports'&&<><div className="heading"><div><p className="eyebrow">MANAGEMENT</p><h1>{page}</h1></div></div><section className="panel upcoming"><Package size={30}/><h2>{page} module is on the roadmap</h2><p>The underlying database structure is included in Phase 1. Editing screens arrive in later phases.</p></section></>}
  </main></div></div>;
 }
 function ChallanTable({rows,onOpen}){return <div className="table-scroll"><table><thead><tr><th>Challan No.</th><th>Date</th><th>Customer</th><th>Status</th><th>Action</th></tr></thead><tbody>{rows.length?rows.map(r=><tr key={r.id}><td><strong>{r.challan_number||'Draft'}</strong></td><td>{r.date}</td><td>{r.customer_name}</td><td><span className="status">{r.status}</span></td><td><button className="ghost" onClick={()=>onOpen(r.id)}>{r.status==='draft'?'Resume':'View'}</button></td></tr>):<tr><td colSpan="5" className="empty">No saved challans yet. Create a challan to get started.</td></tr>}</tbody></table></div>}

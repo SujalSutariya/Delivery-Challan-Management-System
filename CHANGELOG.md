@@ -1,5 +1,10 @@
 # SPI changelog
 
+## v0.4.0 — Master data
+- Customer and product add/edit/search, multiple delivery sites, autofill, master links and duplicate as new.
+- No database migration or dependencies. No monetary fields. Windows runtime testing pending.
+
+
 ## v0.3.0 — Printing and PDF
 - Added A4 dispatch-only print template, original/duplicate/triplicate, colour and pre-coloured paper modes.
 - Added saved-record preview and PDF routes, and Save & Print/Print Preview form actions.
