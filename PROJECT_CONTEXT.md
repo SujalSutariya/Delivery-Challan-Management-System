@@ -1,7 +1,7 @@
 # Sujal Play Industries – Delivery Challan Management System
 
 ## Status
-Phase 1 foundation CREATED (source provided). Installation and runtime testing on the user's Windows computer PENDING. This is not a production-ready system.
+Phase 1 and Phase 2 user-confirmed working. Phase 3 print source delivered; browser/PDF and Windows printer testing pending. Not production-ready.
 
 ## Fixed scope
 Offline-first Windows office application. React + Vite + Tailwind frontend; Node + Express API; SQLite database (better-sqlite3); Puppeteer PDF generation in Phase 3. Maroon/white/grey desktop-first UI. Three A4 copies: original consignee white, duplicate transporter pink, triplicate consignor yellow; coloured and pre-coloured paper modes.
@@ -31,7 +31,7 @@ settings(key PK,value); customers(id PK,...); customer_addresses(customer_id FK)
 
 ## Existing routes
 GET /api/health; GET /api/settings; GET /api/dashboard; GET /api/challans; GET /api/challans/next-preview.
-No create/update endpoints exist yet; "New Challan" is intentionally a Phase 2 placeholder.
+Phase 2 adds GET /api/challans/:id and POST /api/challans. Phase 3 adds GET /api/challans/:id/print and /pdf.
 
 ## Repository layout
 server/src/database.js contains SQL schema and settings, server/src/index.js contains API. client/src/App.jsx contains dashboard/navigation; client/src/style.css contains styles.
@@ -44,3 +44,9 @@ npm install; npm run install:all; npm run dev; visit http://127.0.0.1:5173; conf
 - Atomic save, idempotency keys, revision tracking and strict edit controls.
 - SQLite backup via online backup API; safe restore while server stopped.
 - Pagination and search improvements for large data; authorization before network exposure.
+
+## Phase 2 core update
+User confirmed Phase 1 runs on Windows. Normal dispatch form excludes price, taxable value and tax amounts; nullable database columns retained for potential statutory use. Rule 55 requires taxable value and applicable tax particulars for statutory challans; value-free dispatch format requires accountant approval before use as such. Implemented create, draft resume, transactional finalization, date-based FY numbering, request idempotency, Save & Next, history detail view and dashboard refresh. Finalized records read-only pending revision/cancellation workflow. Printing, master data, reports, backups and full runtime testing remain pending. Existing DB path intentionally unchanged to preserve Phase 1 records.
+
+## Phase 3 printing (v0.3.0)
+Approved simple maroon reference; normal print excludes all monetary fields. New printTemplate.js, printRoutes.js, company-print.json and ChallanPrint.jsx. Existing index.js and ChallanForm.jsx receive small integrations. Puppeteer 24.x installed separately with npm --save-exact. Print preview uses saved records only, supports all/individual copies and colour/pre-coloured paper. Company identity fields are blank until verified; current settings override config, and company identity is not snapshotted yet. Multi-page copies may exceed three total pages for long records. No DB schema changes. Template tests and backend syntax checks passed; headless Chromium PDF test timed out, Windows runtime and pagination unverified. Next: test print then customer/product masters; revisions/cancellation remain pending. Statutory GST print requires taxable value and applicable tax particulars; confirm dispatch-only format with accountant.

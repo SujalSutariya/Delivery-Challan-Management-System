@@ -84,9 +84,9 @@ export function financialYear(date = new Date(), startMonth = 4) {
  const fyStart = date.getMonth() + 1 >= startMonth ? year : year - 1;
  return `${String(fyStart).slice(-2)}-${String(fyStart+1).slice(-2)}`;
 }
-export function nextPreview() {
+export function nextPreview(date = new Date()) {
  const settings = getSettings();
- const fy = financialYear(new Date(),Number(settings.financial_year_start_month || 4));
+ const fy = financialYear(date,Number(settings.financial_year_start_month || 4));
  const row = db.prepare('SELECT last_number FROM number_sequences WHERE financial_year = ?').get(fy);
  const seq = row ? row.last_number + 1 : Number(settings.starting_challan_number || 1);
  return {financialYear:fy, candidate:`${settings.prefix}/${fy}/${String(seq).padStart(4,'0')}`, provisional:true};

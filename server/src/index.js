@@ -2,13 +2,15 @@ import express from 'express';
 import cors from 'cors';
 import { db, getSettings, nextPreview } from './database.js';
 
+import { getChallan, saveChallan } from './challans.js';
+import { registerPrintRoutes } from './printRoutes.js';
 const app = express();
 app.disable('x-powered-by');
 app.use(cors({ origin: [/^http:\/\/localhost:5173$/, /^http:\/\/127\.0\.0\.1:5173$/] }));
 app.use(express.json({ limit: '1mb' }));
 app.get('/api/health', (_req,res)=>res.json({ok:true,service:'SPI Delivery Challan API'}));
 app.get('/api/settings', (_req,res)=>res.json(getSettings()));
-app.get('/api/challans/next-preview', (_req,res)=>res.json(nextPreview()));
+app.get('/api/challans/next-preview', (req,res)=>{const d=req.query.date ? new Date(String(req.query.date)+'T12:00:00') : new Date(); if(isNaN(d.getTime()))return res.status(400).json({error:'Invalid date'});res.json(nextPreview(d));});
 app.get('/api/dashboard', (_req,res)=>{
  const total=db.prepare("SELECT COUNT(*) AS count FROM challans WHERE status <> 'draft'").get().count;
  const today=db.prepare("SELECT COUNT(*) AS count FROM challans WHERE status <> 'draft' AND date=date('now','localtime')").get().count;
@@ -26,9 +28,12 @@ app.get('/api/challans', (req,res)=>{
  .all(...Array(4).fill(`%${search}%`));
  res.json(results);
 });
+registerPrintRoutes(app);
+app.get('/api/challans/:id', (req,res)=>res.json(getChallan(Number(req.params.id))));
+app.post('/api/challans', (req,res)=>res.json(saveChallan.immediate(req.body)));
 app.use((err,_req,res,_next)=>{
  console.error(err);
- res.status(500).json({error:'Unexpected server error'});
+ res.status(err.status || 500).json({error:err.status ? err.message : 'Unexpected server error'});
 });
 const PORT=Number(process.env.PORT || 4000);
 app.listen(PORT,'127.0.0.1',()=>console.log(`SPI API http://127.0.0.1:${PORT}`));

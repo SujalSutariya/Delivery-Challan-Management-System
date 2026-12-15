@@ -12,6 +12,7 @@
     "better-sqlite3": "^12.2.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
+    "puppeteer": "24.43.1",
     "sujal-delivery-challan": "file:.."
   }
 }
