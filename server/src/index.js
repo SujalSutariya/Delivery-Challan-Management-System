@@ -1,3 +1,4 @@
+import {registerAuthRoutes} from './authRoutes.js';
 import { registerBackupRoutes } from './backupRoutes.js';
 import { registerSettingsRoutes } from './settingsRoutes.js';
 import express from 'express';
@@ -9,11 +10,24 @@ import { registerMasterRoutes } from './masterRoutes.js';
 import { registerReportRoutes } from './reportRoutes.js';
 import { registerHistoryRoutes } from './historyRoutes.js';
 import { registerPrintRoutes } from './printRoutes.js';
+import {
+    lanGuard,
+    registerLanFrontend,
+    startSpiServer
+} from './lanProduction.js';
 const app = express();
 app.disable('x-powered-by');
-app.use(cors({ origin: [/^http:\/\/localhost:5173$/, /^http:\/\/127\.0\.0\.1:5173$/] }));
+app.use(lanGuard);
+app.use(cors({
+    origin: [
+        'http://127.0.0.1:5175',
+        'http://localhost:5175'
+    ],
+    credentials: true
+}));
 app.use(express.json({ limit: '1mb' }));
 app.get('/api/health', (_req,res)=>res.json({ok:true,service:'SPI Delivery Challan API'}));
+registerAuthRoutes(app);
 app.get('/api/settings', (_req,res)=>res.json(getSettings()));
 app.get('/api/challans/next-preview', (req,res)=>{const d=req.query.date ? new Date(String(req.query.date)+'T12:00:00') : new Date(); if(isNaN(d.getTime()))return res.status(400).json({error:'Invalid date'});res.json(nextPreview(d));});
 app.get('/api/dashboard', (_req,res)=>{
@@ -41,9 +55,10 @@ registerMasterRoutes(app);
 registerPrintRoutes(app);
 app.get('/api/challans/:id', (req,res)=>res.json(getChallan(Number(req.params.id))));
 app.post('/api/challans', (req,res)=>res.json(saveChallan.immediate(req.body)));
+registerLanFrontend(app);
 app.use((err,_req,res,_next)=>{
  console.error(err);
  res.status(err.status || 500).json({error:err.status ? err.message : 'Unexpected server error'});
 });
 const PORT=Number(process.env.PORT || 4000);
-app.listen(PORT,'127.0.0.1',()=>console.log(`SPI API http://127.0.0.1:${PORT}`));
+startSpiServer(app, PORT);
