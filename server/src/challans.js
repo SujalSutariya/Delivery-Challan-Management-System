@@ -15,7 +15,7 @@ export function validateChallan(body,draft=false){
  data.customer_gstin=data.customer_gstin.toUpperCase();
  if(!Array.isArray(body.items)||body.items.length>200)fail('Invalid material rows (maximum 200)');
  const items=[];for(const row of body.items){if(!row||typeof row!=='object')fail('Invalid material row');const description=String(row.description??'').trim(),hsn=String(row.hsn??'').trim(),unit=String(row.unit??'').trim();if(!description&&!hsn&&!String(row.qty??'').trim())continue;const qty=Number(row.qty);if(!description||!unit||!Number.isFinite(qty)||qty<=0)fail('Each entered item requires description, positive quantity and unit');if(description.length>4000||hsn.length>20||unit.length>30)fail('Material details too long');const product_id=row.product_id??null;if(product_id!==null&&(!Number.isSafeInteger(product_id)||!db.prepare('SELECT id FROM products WHERE id=?').get(product_id)))fail('Invalid product selection');items.push({description,hsn,qty,unit,product_id});}
- if(!draft&&(!data.customer_name||!data.billing_address||!data.purpose||!items.length))fail('Customer, billing address, dispatch purpose and at least one item are required');
+ if(!draft&&(!data.customer_name||!data.billing_address||!items.length))fail('Customer, billing address and at least one item are required');
  return {data,items};
 }
 export const saveChallan=db.transaction((body)=>{

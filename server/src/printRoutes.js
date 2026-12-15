@@ -1,3 +1,4 @@
+import {displayChallanNumber} from './challanNumber.js';
 import {getChallan} from './challans.js';
 import {companySettings} from './settingsRoutes.js';
 import {renderChallan,printOptions} from './printTemplate.js';
@@ -21,7 +22,7 @@ export function registerPrintRoutes(app){
    const page=await browser.newPage();
    await page.setContent(doc.html,{waitUntil:'load'});
    const bytes=await page.pdf({preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});
-   const filename=`${doc.record.challan_number.replace(/[^a-zA-Z0-9_-]/g,'-')}-${doc.options.copy}.pdf`;
+   const filename=`${displayChallanNumber(doc.record).replace(/[^a-zA-Z0-9_-]/g,'-')}-${doc.record.financial_year}-${doc.options.copy}.pdf`;
    res.set('Cache-Control','no-store').attachment(filename).type('application/pdf').send(Buffer.from(bytes));
   } catch(error){console.error('PDF generation failed:',error);if(!res.headersSent)res.status(500).json({error:'PDF generation failed. Check Puppeteer and its Chrome installation. Browser print remains available.'});}
   finally{if(browser)await browser.close().catch(console.error);}

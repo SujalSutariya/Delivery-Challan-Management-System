@@ -90,5 +90,5 @@ export function nextPreview(date = new Date()) {
  const row = db.prepare('SELECT last_number FROM number_sequences WHERE financial_year = ?').get(fy);
  const max = db.prepare('SELECT MAX(serial_number) AS n FROM challans WHERE financial_year=?').get(fy).n ?? 0;
  const seq = Math.max((row?.last_number ?? 0) + 1, max + 1, Number(settings.starting_challan_number || 1));
- return {financialYear:fy, candidate:`${settings.prefix}/${fy}/${String(seq).padStart(4,'0')}`, provisional:true};
+ return {financialYear:fy, candidate:String(seq).padStart(2,'0'), provisional:true};
 }

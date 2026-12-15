@@ -1,3 +1,4 @@
+import {displayChallanNumber} from './challanNumber.js';
 import Backup from './Backup.jsx';
 import CompanySettings from './CompanySettings.jsx';
 import HistoryPage from './History.jsx';
@@ -37,4 +38,4 @@ export default function App(){
  {page==='Reports'&&<Reports onOpen={openRecord}/>}
  </main></div></div>;
 }
-function ChallanTable({rows,onOpen}){return <div className="table-scroll"><table><thead><tr><th>Challan No.</th><th>Date</th><th>Customer</th><th>Status</th><th>Action</th></tr></thead><tbody>{rows.length?rows.map(r=><tr key={r.id}><td><strong>{r.challan_number||'Draft'}</strong></td><td>{r.date}</td><td>{r.customer_name}</td><td><span className="status">{r.status}</span></td><td><button className="ghost" onClick={()=>onOpen(r.id)}>{r.status==='draft'?'Resume':'View'}</button></td></tr>):<tr><td colSpan="5" className="empty">No saved challans yet. Create a challan to get started.</td></tr>}</tbody></table></div>}
+function ChallanTable({rows,onOpen}){return <div className="table-scroll"><table><thead><tr><th>Challan No.</th><th>Date</th><th>Customer</th><th>Status</th><th>Action</th></tr></thead><tbody>{rows.length?rows.map(r=><tr key={r.id}><td><strong>{displayChallanNumber(r)||'Draft'}</strong></td><td>{r.date}</td><td>{r.customer_name}</td><td><span className="status">{r.status}</span></td><td><button className="ghost" onClick={()=>onOpen(r.id)}>{r.status==='draft'?'Resume':'View'}</button></td></tr>):<tr><td colSpan="5" className="empty">No saved challans yet. Create a challan to get started.</td></tr>}</tbody></table></div>}
