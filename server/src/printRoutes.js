@@ -1,16 +1,13 @@
 import {getChallan} from './challans.js';
-import {getSettings} from './database.js';
+import {companySettings} from './settingsRoutes.js';
 import {renderChallan,printOptions} from './printTemplate.js';
-import {readFileSync} from 'node:fs';
-const config = JSON.parse(readFileSync(new URL('./company-print.json',import.meta.url),'utf8'));
 function documentFor(req, toolbar){
  const id=Number(req.params.id);
  if(!Number.isSafeInteger(id)||id<1)throw Object.assign(new Error('Invalid challan ID'),{status:400});
  const record=getChallan(id);
  if(!record.challan_number)throw Object.assign(new Error('Save the challan before printing'),{status:409});
- const settings=getSettings();
- const company={...config,...Object.fromEntries(Object.entries(settings).filter(([,v])=>v!==''))};
- const options=printOptions(req.query);
+ const company=companySettings();
+ const options=printOptions({...req.query,mode:req.query.mode??(company.print_mode==='pre-coloured-paper'?'paper':'colour')});
  return {record,options,html:renderChallan(record,company,options,toolbar)};
 }
 export function registerPrintRoutes(app){
